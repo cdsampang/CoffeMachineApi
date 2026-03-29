@@ -1,14 +1,18 @@
 ﻿using CoffeMachineApi.Application.Interfaces;
 using CoffeMachineApi.Domain.Models;
+using CoffeMachineApi.Infrastructure;
 
 namespace CoffeMachineApi.Application.Services
 {
     public class CoffeeService : ICoffeeService
     {
         private static int _callCount = 0;
-
-
-        public (Coffee? response, int statusCode) BrewCoffee(DateTime? now = null)
+        private readonly IWeatherService weatherService;
+        public CoffeeService(IWeatherService weatherService)
+        {
+            this.weatherService = weatherService;
+        }
+        public async Task<(Coffee? response, int statusCode)> BrewCoffee(DateTime? now = null)
         {
             _callCount++;
             var currentDate = now?? DateTime.UtcNow;
@@ -23,9 +27,11 @@ namespace CoffeMachineApi.Application.Services
                 return (null, StatusCodes.Status503ServiceUnavailable);
             }
 
+            var temp = await weatherService.GetCurrentTemperatureAsync();
+            string coffeeType = temp.HasValue && temp > 30 ? "refreshing iced" : "piping hot";
             var response = new Coffee
             {
-                Message = "Your piping hot coffee is ready",
+                Message = $"Your {coffeeType} coffee is ready",
                 Prepared = currentDate.ToString("o")
             };
 
