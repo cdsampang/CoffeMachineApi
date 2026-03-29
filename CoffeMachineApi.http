@@ -1,0 +1,6 @@
+@CoffeMachineApi_HostAddress = http://localhost:5081
+
+GET {{CoffeMachineApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
